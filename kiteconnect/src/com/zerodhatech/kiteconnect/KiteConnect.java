@@ -35,6 +35,7 @@ public class KiteConnect implements AutoCloseable {
     private Proxy proxy = null;
     private String apiKey;
     private String accessToken;
+    private String token;
     private String publicToken;
     private Routes routes = new Routes();
     private String userId;
@@ -136,6 +137,27 @@ public class KiteConnect implements AutoCloseable {
      */
     public void setAccessToken(String accessToken){
         this.accessToken = accessToken;
+    }
+
+    /**
+     * Returns token (Personal Access Token).
+     * @return String token is returned.
+     * @throws NullPointerException if token is null.
+     */
+    public String getToken() throws NullPointerException{
+        if(token != null)
+            return token;
+        else
+            throw new NullPointerException();
+    }
+
+    /**
+     * Set the token (Personal Access Token) for authentication.
+     * @param token is the Personal Access Token (PAT).
+     */
+    public void setToken(String token){
+        this.token = token;
+        kiteRequestHandler.setToken(token);
     }
 
     /**
