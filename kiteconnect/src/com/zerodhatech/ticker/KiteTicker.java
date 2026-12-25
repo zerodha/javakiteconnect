@@ -481,7 +481,7 @@ public class KiteTicker {
         Tick tick = new Tick();
         tick.setMode(modeQuote);
         tick.setTradable(tradable);
-        tick.setInstrumentToken(x);
+        tick.setInstrumentToken(Integer.toUnsignedLong(x));
         double lastTradedPrice = convertToDouble(getBytes(bin, 4, 8)) / dec;
         tick.setLastTradedPrice(lastTradedPrice);
         tick.setHighPrice(convertToDouble(getBytes(bin, 8, 12)) / dec);
@@ -509,7 +509,7 @@ public class KiteTicker {
         Tick tick1 = new Tick();
         tick1.setMode(modeLTP);
         tick1.setTradable(tradable);
-        tick1.setInstrumentToken(x);
+        tick1.setInstrumentToken(Integer.toUnsignedLong(x));
         tick1.setLastTradedPrice(convertToDouble(getBytes(bin, 4, 8)) / dec1);
         return tick1;
     }
@@ -518,15 +518,15 @@ public class KiteTicker {
     private Tick getQuoteData(byte[] bin, int x, int dec1, boolean tradable){
         Tick tick2 = new Tick();
         tick2.setMode(modeQuote);
-        tick2.setInstrumentToken(x);
+        tick2.setInstrumentToken(Integer.toUnsignedLong(x));
         tick2.setTradable(tradable);
         double lastTradedPrice = convertToDouble(getBytes(bin, 4, 8)) / dec1;
         tick2.setLastTradedPrice(lastTradedPrice);
-        tick2.setLastTradedQuantity(convertToDouble(getBytes(bin, 8, 12)));
+        tick2.setLastTradedQuantity(convertToUnsignedDouble(getBytes(bin, 8, 12)));
         tick2.setAverageTradePrice(convertToDouble(getBytes(bin, 12, 16)) / dec1);
-        tick2.setVolumeTradedToday(convertToLong(getBytes(bin, 16, 20)));
-        tick2.setTotalBuyQuantity(convertToDouble(getBytes(bin, 20, 24)));
-        tick2.setTotalSellQuantity(convertToDouble(getBytes(bin, 24, 28)));
+        tick2.setVolumeTradedToday(convertToUnsignedLong(getBytes(bin, 16, 20)));
+        tick2.setTotalBuyQuantity(convertToUnsignedDouble(getBytes(bin, 20, 24)));
+        tick2.setTotalSellQuantity(convertToUnsignedDouble(getBytes(bin, 24, 28)));
         tick2.setOpenPrice(convertToDouble(getBytes(bin, 28, 32)) / dec1);
         tick2.setHighPrice(convertToDouble(getBytes(bin, 32, 36)) / dec1);
         tick2.setLowPrice(convertToDouble(getBytes(bin, 36, 40)) / dec1);
@@ -552,9 +552,9 @@ public class KiteTicker {
         }else {
             tick.setLastTradedTime(null);
         }
-        tick.setOi(convertToDouble(getBytes(bin, 48, 52)));
-        tick.setOpenInterestDayHigh(convertToDouble(getBytes(bin, 52, 56)));
-        tick.setOpenInterestDayLow(convertToDouble(getBytes(bin, 56, 60)));
+        tick.setOi(convertToUnsignedDouble(getBytes(bin, 48, 52)));
+        tick.setOpenInterestDayHigh(convertToUnsignedDouble(getBytes(bin, 52, 56)));
+        tick.setOpenInterestDayLow(convertToUnsignedDouble(getBytes(bin, 56, 60)));
         long tickTimeStamp = convertToLong(getBytes(bin, 60, 64)) * 1000;
         if(isValidDate(tickTimeStamp)) {
             tick.setTickTimestamp(new Date(tickTimeStamp));
@@ -576,7 +576,7 @@ public class KiteTicker {
             Depth depth = new Depth();
             depth.setQuantity((int)convertToDouble(getBytes(depthBytes, s, s + 4)));
             depth.setPrice(convertToDouble(getBytes(depthBytes, s + 4, s + 8))/dec);
-            depth.setOrders((int)convertToDouble(getBytes(depthBytes, s + 8, s + 10)));
+            depth.setOrders((int)convertToUnsignedDouble(getBytes(depthBytes, s + 8, s + 10)));
 
             if (k < 5) {
                 buy.add(depth);
@@ -628,6 +628,22 @@ public class KiteTicker {
         ByteBuffer bb = ByteBuffer.wrap(bin);
         bb.order(ByteOrder.BIG_ENDIAN);
         return bb.getInt();
+    }
+
+    /** Convert unsigned 32-bit or 16-bit binary data to double. Prices stay signed. */
+    private double convertToUnsignedDouble(byte[] bin){
+        ByteBuffer bb = ByteBuffer.wrap(bin);
+        bb.order(ByteOrder.BIG_ENDIAN);
+        if(bin.length < 4)
+            return Short.toUnsignedInt(bb.getShort());
+        return Integer.toUnsignedLong(bb.getInt());
+    }
+
+    /** Convert unsigned 32-bit binary data to long. */
+    private long convertToUnsignedLong(byte[] bin){
+        ByteBuffer bb = ByteBuffer.wrap(bin);
+        bb.order(ByteOrder.BIG_ENDIAN);
+        return Integer.toUnsignedLong(bb.getInt());
     }
 
     /** Returns length of packet by reading byte array values. */
