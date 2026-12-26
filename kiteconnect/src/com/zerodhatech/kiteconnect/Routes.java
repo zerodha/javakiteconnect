@@ -40,7 +40,7 @@ public class Routes {
 
     public Map<String, String> routes;
     private static String _rootUrl = "https://api.kite.trade";
-    private static String  _loginUrl = "https://kite.trade/connect/login";
+    private static String  _loginUrl = "https://kite.zerodha.com/connect/login";
     private static String _wsuri = "wss://ws.kite.trade/"+"?access_token=:access_token&api_key=:api_key";
 
     // Initialize all routes,
