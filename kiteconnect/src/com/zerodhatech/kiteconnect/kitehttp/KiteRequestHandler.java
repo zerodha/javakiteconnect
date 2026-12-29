@@ -20,6 +20,20 @@ public class KiteRequestHandler {
 
     private OkHttpClient client;
     private String USER_AGENT = "javakiteconnect/4.0.1";
+    private String token;
+
+    /** Set the Personal Access Token (PAT) for authentication.
+     * @param token is the Personal Access Token. */
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    private String getAuthHeader(String apiKey, String accessToken) {
+        if (this.token != null && !this.token.isEmpty()) {
+            return "token " + this.token;
+        }
+        return "token " + apiKey + ":" + accessToken;
+    }
 
     /** Initialize request handler.
      * @param proxy to be set for making requests.*/
@@ -175,7 +189,7 @@ public class KiteRequestHandler {
      * @throws KiteException is thrown for all Kite Trade related errors.
      * */
     public String getCSVRequest(String url, String apiKey, String accessToken) throws IOException, KiteException, JSONException {
-        Request request = new Request.Builder().url(url).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken).build();
+        Request request = new Request.Builder().url(url).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken)).build();
         Response response = client.newCall(request).execute();
         String body = response.body().string();
         String data = new KiteResponseHandler().handle(response, body, "csv");
@@ -190,7 +204,7 @@ public class KiteRequestHandler {
      * */
     public Request createGetRequest(String url, String apiKey, String accessToken) {
         HttpUrl.Builder httpBuilder = HttpUrl.parse(url).newBuilder();
-        return new Request.Builder().url(httpBuilder.build()).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken).build();
+        return new Request.Builder().url(httpBuilder.build()).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken)).build();
     }
 
     /** Creates a GET request.
@@ -204,7 +218,7 @@ public class KiteRequestHandler {
         for(Map.Entry<String, Object> entry: params.entrySet()){
             httpBuilder.addQueryParameter(entry.getKey(), entry.getValue().toString());
         }
-        return new Request.Builder().url(httpBuilder.build()).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken).build();
+        return new Request.Builder().url(httpBuilder.build()).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken)).build();
     }
 
     /** Creates a GET request.
@@ -219,7 +233,7 @@ public class KiteRequestHandler {
         for(int i = 0; i < values.length; i++) {
             httpBuilder.addQueryParameter(commonKey, values[i]);
         }
-        return new Request.Builder().url(httpBuilder.build()).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken).build();
+        return new Request.Builder().url(httpBuilder.build()).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken)).build();
     }
 
     /** Creates a POST request.
@@ -235,7 +249,7 @@ public class KiteRequestHandler {
         }
 
         RequestBody requestBody = builder.build();
-        Request request = new Request.Builder().url(url).post(requestBody).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken).build();
+        Request request = new Request.Builder().url(url).post(requestBody).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken)).build();
         return request;
     }
 
@@ -259,11 +273,11 @@ public class KiteRequestHandler {
         Request request;
         request = queryParams.size() > 0?  new Request.Builder()
             .url(httpBuilder.build())
-            .header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken)
+            .header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken))
             .post(body)
             .build() : new Request.Builder()
             .url(url)
-            .header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken)
+            .header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken))
             .post(body)
             .build();
         return request;
@@ -281,7 +295,7 @@ public class KiteRequestHandler {
             builder.add(entry.getKey(), entry.getValue().toString());
         }
         RequestBody requestBody = builder.build();
-        Request request = new Request.Builder().url(url).put(requestBody).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken).build();
+        Request request = new Request.Builder().url(url).put(requestBody).header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken)).build();
         return request;
     }
 
@@ -297,7 +311,7 @@ public class KiteRequestHandler {
             httpBuilder.addQueryParameter(entry.getKey(), entry.getValue().toString());
         }
 
-        Request request = new Request.Builder().url(httpBuilder.build()).delete().header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", "token "+apiKey+":"+accessToken).build();
+        Request request = new Request.Builder().url(httpBuilder.build()).delete().header("User-Agent", USER_AGENT).header("X-Kite-Version", "3").header("Authorization", getAuthHeader(apiKey, accessToken)).build();
         return request;
     }
 
